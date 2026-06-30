@@ -1,4 +1,4 @@
-Please grant yourself IAMFullAccess in your AWS account before starting this lab - instructor will demo this!
+Please grant yourself IAMFullAccess permissions in your AWS account before starting this lab - instructor will demo this!
 
 Please ensure that you are doing all of these steps in the **us-west-2** region.  
 
