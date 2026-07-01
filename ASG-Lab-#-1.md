@@ -7,7 +7,7 @@ For the putty step, you can skip that one and the other optional portion as well
 
 -->
 
-Please run through this lab:
+Please run through this lab here:
 
 https://catalog.workshops.aws/general-immersionday/en-US/basic-modules/10-ec2/ec2-auto-scaling/ec2-auto-scaling
 
