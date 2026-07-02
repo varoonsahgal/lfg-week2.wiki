@@ -1,5 +1,5 @@
 1. Navigate to the AWS Console.  Please ensure that you are in the `us-west-2` region.
-2. Navigate to AWS Lambda.
+2. Navigate to AWS Lambda via the search bar.
 3. Click Create function.
 4. Ensure that Author from scratch is selected.
 5. In the Basic information section, set the following values:
