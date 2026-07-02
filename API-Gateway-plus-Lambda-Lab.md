@@ -4,7 +4,7 @@ https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway-tutorial.html
 
 Note that you should skip the pre-requisites section - it is not necessary - so you can jump straight to the create permissions policy section.
 
-Please be sure to run `aws configure` in your virtual machines before you proceed to run through the lab.  This will allow you to interact with the AWS CLI as your user.
+Please be sure to run `aws configure` in your virtual machines (we already did this) before you proceed to run through the lab.  This will allow you to interact with the AWS CLI as your user.
 
 Some considerations as other people run through the lab simultaneously:
 
