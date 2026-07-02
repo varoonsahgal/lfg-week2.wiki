@@ -1,103 +1,33 @@
-1. Navigate to the AWS Console.  Please ensure that you are in the `us-west-2` region.
-2. Navigate to AWS Lambda via the search bar.
-3. Click Create function.
-4. Ensure that Author from scratch is selected.
-5. In the Basic information section, set the following values:
-    * Function name: “<YourFullNameHere>CreateDynamoDBTable"
-    * Runtime: Python 3.7
-6. In Permissions, create a new role with basic Lambda permissions.
-7. Create the Lambda function.
-8. Copy and paste the Lambda function code here - but modify the table name to something like `YourFullName-Table` :
+<html><head></head><body><h1>Lab: Create a DynamoDB Table from AWS Lambda</h1><h2>Lab Overview</h2><p>In this lab, you will create an AWS Lambda function that creates a DynamoDB table.</p><p>But the real lesson is bigger than Lambda or DynamoDB.</p><p>The real lesson is:</p><blockquote><p><strong>A Lambda function can only do what its IAM execution role allows it to do.</strong></p></blockquote><p>You will first create a Lambda function with only basic Lambda permissions. Then you will run code that tries to create a DynamoDB table. The function will fail with a permissions error.</p><p>That failure is intentional.</p><p>Then you will update the Lambda execution role, give it DynamoDB permissions, run the function again, and observe that the table is created successfully.</p><p>By the end of this lab, you should understand:</p><ul><li><p>What a Lambda execution role is</p></li><li><p>Why Lambda needs IAM permissions to call other AWS services</p></li><li><p>Why “my code is correct” does not always mean “AWS will allow it”</p></li><li><p>How Lambda can use the AWS SDK for Python, <code inline="">boto3</code>, to call DynamoDB</p></li><li><p>Why IAM permissions are central to almost everything in AWS</p></li></ul><hr><h2>Big Idea</h2><p>In AWS, code does not automatically get permission to do things.</p><p>Even if your Python code says:</p><pre><code class="language-python">dynamodb.create_table(...)
+</code></pre><p>AWS still asks:</p><pre><code class="language-text">Is this Lambda function allowed to call dynamodb:CreateTable?
+</code></pre><p>That question is answered by IAM.</p><hr><h2>Architecture for This Lab</h2><pre><code class="language-text">Student clicks Test
+        |
+        v
+AWS Lambda function runs
+        |
+        v
+Lambda assumes its execution role
+        |
+        v
+Execution role is checked by IAM
+        |
+        v
+If allowed, Lambda creates a DynamoDB table
+</code></pre><hr><h1>Part 1 — Navigate to the AWS Console</h1><ol><li><p>Navigate to the <strong>AWS Console</strong>.</p></li><li><p>Make sure that you are in the following AWS region:</p></li></ol><pre><code class="language-text">us-west-2
+</code></pre><h2>Student Callout</h2><p>AWS resources are regional.</p><p>That means a Lambda function created in <code inline="">us-west-2</code> is not the same as a Lambda function created in <code inline="">us-east-1</code>.</p><p>If you create your Lambda in one region and then look for it in another region, it may look like it disappeared.</p><p>It did not disappear. You are just looking in the wrong region.</p><hr><h1>Part 2 — Create the Lambda Function</h1><ol><li><p>In the AWS Console search bar, search for:</p></li></ol><pre><code class="language-text">Lambda
+</code></pre><ol start="2"><li><p>Open the <strong>AWS Lambda</strong> service.</p></li><li><p>Click <strong>Create function</strong>.</p></li><li><p>Make sure <strong>Author from scratch</strong> is selected.</p></li><li><p>In the <strong>Basic information</strong> section, configure the function:</p></li></ol>
+Setting | Value
+-- | --
+Function name | <YourFullNameHere>CreateDynamoDBTable
+Runtime | Latest available Python 3.x runtime
+Architecture | x86_64
+Permissions | Create a new role with basic Lambda permissions
 
-```python
-import json
-
-#AWS SDK for Python
-import boto3 
-
-#client for DynamoDB
-dynamodb = boto3.client('dynamodb')
-
-def lambda_handler(event, context):
-    
-    #create table
-    table = dynamodb.create_table(
-        TableName='ReplaceWithYourNameHere-Table',
-        KeySchema=[
-            {
-                'AttributeName': 'id',
-                'KeyType': 'HASH'  # Partition key
-            },
-            {
-                'AttributeName': 'name',
-                'KeyType': 'RANGE'  # Sort key
-            }
-        ],
-        AttributeDefinitions=[
-            {
-                'AttributeName': 'id',
-                'AttributeType': 'N'
-            },
-            {
-                'AttributeName': 'name',
-                'AttributeType': 'S'
-            },
-
-        ],
-        ProvisionedThroughput={
-            'ReadCapacityUnits': 10,
-            'WriteCapacityUnits': 10
-        }
-    )
-    
-    return {
-        'statusCode': 200,
-        'body': json.dumps('Success')
-    }
-```
-
-
-
-9. Deploy the Lambda function.  Note that deploy here does not actually execute the Lambda, but rather uploads/deploys it to the AWS servers.  When you create or update a Lambda function in AWS, the function is not automatically executed. Instead, you must explicitly trigger the function by invoking it with specific inputs - in the next step we will do just that with a test event!
-
-1. Click Test.
-2. Create an empty test event.  In other words, leave the JSON test event just an empty set of curly braces - “{ }”
-3. Name the test event.
-4. Click Create.
-5. Click Deploy.
-6. Click Test.
-7. Observe the "not authorized" error message.
-
-
-
-1. Open the CreateDynamoDBTable Lambda function.
-2. Click the Configuration tab.
-3. Click the Permissions tab.
-4. Click the execution role name.
-
-<img width="1321" alt="Screen Shot 2023-04-17 at 8 20 30 AM" src="https://user-images.githubusercontent.com/25653204/232485922-d1f38525-a527-44d1-839b-aa0273bfdc2c.png">
-
-
-21. Then, click on Add Permissions->Attach Policies:
-
-<img width="1072" alt="VaroonCreateDynamoDBTable-role-06knoegy" src="https://user-images.githubusercontent.com/25653204/232485950-e99f9eeb-c890-4bd7-a962-2c3fc8774cbc.png">
-
-
-22. Search for dynamodb, and then select the AmazonDBFullAccess Policy -> then click on “Add Permissions”:
-
-<img width="1330" alt="Screen Shot 2023-04-17 at 8 28 29 AM" src="https://user-images.githubusercontent.com/25653204/232486001-74394989-3b92-4b3e-b655-d4515a69b2a9.png">
-
-￼
-23. Navigate back to your AWS Lambda and test the function again.
-
-24. Observe that the table was created successfully in DynamoDB this time around.  This is because the lambda now has the right permissions
-
-You should see this success message:
-
-<img width="1261" alt="Screen Shot 2023-04-17 at 8 43 37 AM" src="https://user-images.githubusercontent.com/25653204/232487480-97c1f06b-3cb0-4b23-8abc-91ee838597cf.png">
-
-Congrats!  Now you have seen how to assign IAM permissions to a lambda function!
-
-25.  You should also be able to navigate to the dynamoDB AWS service by searching for it up top in the AWS console.  Then, you should be able to see the table you just created by going to "Tables" on the left hand side:
-
-<img width="1593" alt="Screen Shot 2023-04-18 at 9 35 18 AM" src="https://user-images.githubusercontent.com/25653204/232794109-d765c6c2-d406-41c3-b4df-7c437e4a7814.png">
+<hr><h1>Part 11 — Run the Lambda Function One More Time</h1><p>Return to your Lambda function and click <strong>Test</strong> one more time.</p><p>This time, the table already exists.</p><p>Because the updated function handles that scenario, you should see a friendly message instead of an ugly crash.</p><p>Example:</p><pre><code class="language-json">{
+  "statusCode": 200,
+  "body": "{\"message\": \"The table already exists.\", \"tableName\": \"YourName-Table\"}"
+}
+</code></pre><hr><h2>Student Callout: Why Handle “Table Already Exists”?</h2><p>Cloud operations are often retried.</p><p>A person may click a button twice.</p><p>A script may rerun.</p><p>A deployment pipeline may re-execute a step.</p><p>A network issue may cause a retry.</p><p>Good cloud code should handle repeated execution gracefully when possible.</p><p>This idea is called:</p><pre><code class="language-text">Idempotency
+</code></pre><p>An idempotent operation can be safely repeated without causing unexpected duplicate work or failures.</p><hr><h1>Part 12 — Clean Up Your Resources</h1><p>Do not skip cleanup.</p><p>Even though this lab uses small resources, cleaning up is a good AWS habit.</p><h2>Delete the DynamoDB Table</h2><ol><li><p>Open <strong>DynamoDB</strong>.</p></li><li><p>Click <strong>Tables</strong>.</p></li><li><p>Select the table you created.</p></li><li><p>Click <strong>Delete</strong>.</p></li><li><p>Confirm the deletion.</p></li></ol><hr><h2>Delete the Lambda Function</h2><ol><li><p>Open <strong>Lambda</strong>.</p></li><li><p>Select your Lambda function.</p></li><li><p>Click <strong>Actions</strong>.</p></li><li><p>Click <strong>Delete</strong>.</p></li><li><p>Confirm the deletion.</p></li></ol><hr><h2>Delete the IAM Role</h2><ol><li><p>Open <strong>IAM</strong>.</p></li><li><p>Click <strong>Roles</strong>.</p></li><li><p>Search for the role created for your Lambda function.</p></li><li><p>Delete the role if it was created only for this lab.</p></li></ol><hr><h1>Lab Summary</h1><p>In this lab, you created a Lambda function that uses Python and <code inline="">boto3</code> to call DynamoDB.</p><p>The first test failed because the Lambda function did not have permission to create a DynamoDB table.</p><p>Then you updated the Lambda execution role with DynamoDB permissions.</p><p>After that, the same Lambda function successfully created the table.</p><p>The key lesson is:</p><blockquote><p><strong>Lambda runs the code, but IAM controls what the code is allowed to do.</strong></p></blockquote><hr><h1>Key Takeaways</h1><ul><li><p>Lambda is serverless compute.</p></li><li><p>DynamoDB is a serverless NoSQL database.</p></li><li><p><code inline="">boto3</code> is the AWS SDK for Python.</p></li><li><p>Lambda functions run using an IAM execution role.</p></li><li><p>Basic Lambda permissions usually allow logging, not full AWS access.</p></li><li><p>A Lambda function needs explicit permission to call DynamoDB.</p></li><li><p>An <code inline="">AccessDeniedException</code> often means the code ran, but IAM blocked the AWS API call.</p></li><li><p>Adding permissions to the execution role changes what the function can do.</p></li><li><p>Broad policies are useful for simple demos, but least privilege is better for production.</p></li><li><p>Deploying a Lambda function saves the code; testing invokes the code.</p></li><li><p>AWS services do not automatically trust each other.</p></li><li><p>IAM is the security layer that controls service-to-service access.</p></li></ul><hr><h1>Thought-Provoking Questions</h1><h2>1. Why did the Lambda function fail the first time?</h2><p>Because the Lambda execution role did not have permission to call <code inline="">dynamodb:CreateTable</code>.</p><p>The function existed. The code ran. But IAM denied the DynamoDB API call.</p><hr><h2>2. Did the function use your personal AWS user permissions?</h2><p>No.</p><p>When Lambda runs, it uses its execution role.</p><p>Your AWS console user and the Lambda function are different identities.</p><hr><h2>3. Why is the execution role so important?</h2><p>The execution role determines what the Lambda function can do in AWS.</p><p>If the role allows DynamoDB access, the function can call DynamoDB.</p><p>If the role does not allow DynamoDB access, the function is blocked.</p><hr><h2>4. Why did attaching DynamoDB permissions fix the issue?</h2><p>Because IAM now allowed the Lambda execution role to call DynamoDB APIs.</p><p>The code was asking DynamoDB to create a table. After the permissions were added, AWS authorized that request.</p><hr><h2>5. Why might <code inline="">AmazonDynamoDBFullAccess</code> be risky in production?</h2><p>Because it grants broad DynamoDB permissions.</p><p>In production, you usually want a smaller policy that allows only the exact actions and resources needed.</p><hr><h2>6. What is the difference between deploying and testing a Lambda function?</h2><p>Deploying saves the function code.</p><p>Testing runs the function.</p><pre><code class="language-text">Deploy = upload/save code
+Test   = invoke/run code
+</code></pre><hr><h2>7. Why did we use an empty test event?</h2><p>Because this function does not require input.</p><p>The purpose of the function is simply to create a DynamoDB table with a hardcoded table name.</p><hr><h2>8. What does <code inline="">boto3.client("dynamodb")</code> do?</h2><p>It creates a Python client object that can call DynamoDB APIs.</p><p>But the client is still governed by IAM permissions.</p><hr><h2>9. Why is the “not authorized” error a good thing to see?</h2><p>Because it proves that AWS is enforcing permissions.</p><p>The error shows that AWS does not allow code to perform actions unless the identity has permission.</p><hr><h2>10. What would happen if this Lambda function had permission to delete tables too?</h2><p>Then the function could potentially delete DynamoDB tables if the code called the delete-table API.</p><p>That is why permissions should be carefully scoped.</p><</ul></body></html>
