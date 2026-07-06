@@ -1,6 +1,6 @@
 First, please delete any S3 buckets that you are not using (from prior labs).  We have a limit of 100 buckets for our account that we may hit.
 
-Then, execute the tutorial available at - do steps 1-10 - you do NOT need to do the CLI version of the lab, just the CONSOLE version at the top:
+Then, execute the tutorial available at - do steps 1-10 - then do the CLI version of the lab as well to get some practice. 
 
 https://docs.aws.amazon.com/codebuild/latest/userguide/getting-started-overview.html#getting-started
 
